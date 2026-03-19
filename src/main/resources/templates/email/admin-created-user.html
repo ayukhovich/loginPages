@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Created</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9f9f9; }
+        .credentials { background-color: #fff; padding: 15px; border-left: 4px solid #4CAF50; margin: 15px 0; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Account Created</h1>
+        </div>
+        <div class="content">
+            <p>Hello <span th:text="${user.username}">User</span>,</p>
+            <p>Your account has been created by an administrator. Here are your login credentials:</p>
+            <div class="credentials">
+                <p><strong>User ID:</strong> <span th:text="${user.userId}">userid</span></p>
+                <p><strong>Email:</strong> <span th:text="${user.email}">email</span></p>
+                <p><strong>Role:</strong> <span th:text="${user.role.name}">USER</span></p>
+                <p><strong>Password:</strong> <span th:text="${password}">password</span></p>
+            </div>
+            <p>You can now log in using the credentials above.</p>
+            <p><em>For security reasons, we recommend changing your password after your first login.</em></p>
+        </div>
+        <div class="footer">
+            <p>This is an automated message. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>
