@@ -20,12 +20,8 @@ import java.util.Map;
 @Tag(name = "Authentication", description = "API Key generation")
 public class AuthApiController {
 
-    private final ApiKeyService apiKeyService;
-
     @Autowired
-    public AuthApiController(ApiKeyService apiKeyService) {
-        this.apiKeyService = apiKeyService;
-    }
+    private ApiKeyService apiKeyService;
 
     @PostMapping("/generateKey")
     @Operation(summary = "Generate API Key", description = "Generate a new API key for accessing protected endpoints")

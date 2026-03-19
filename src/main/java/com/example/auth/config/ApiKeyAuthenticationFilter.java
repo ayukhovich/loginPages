@@ -22,18 +22,14 @@ import java.util.Optional;
 @Component
 public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
-    private final ApiKeyService apiKeyService;
-    private final DeactivationService deactivationService;
-    private final UserRepository userRepository;
+    @Autowired
+    private ApiKeyService apiKeyService;
 
     @Autowired
-    public ApiKeyAuthenticationFilter(ApiKeyService apiKeyService, 
-                                     DeactivationService deactivationService,
-                                     UserRepository userRepository) {
-        this.apiKeyService = apiKeyService;
-        this.deactivationService = deactivationService;
-        this.userRepository = userRepository;
-    }
+    private DeactivationService deactivationService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -46,7 +42,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
             if (validKey.isPresent()) {
                 com.example.auth.entity.ApiKey key = validKey.get();
-                String userId = key.getUserId();
+                User user = key.getUser();
+                String userId = user.getUserId();
                 
                 if (deactivationService.isUserDeactivated(userId)) {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
@@ -55,17 +52,13 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
                 
-                Optional<User> userOpt = userRepository.findByUserId(userId);
-                if (userOpt.isPresent()) {
-                    User user = userOpt.get();
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        userId,
-                        null,
-                        Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName()))
-                    );
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    userId,
+                    null,
+                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName()))
+                );
 
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
 

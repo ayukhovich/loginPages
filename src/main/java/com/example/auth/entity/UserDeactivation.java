@@ -1,9 +1,13 @@
 package com.example.auth.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Setter
+@Getter
 @Entity
 @Table(name = "user_deactivations")
 public class UserDeactivation {
@@ -12,72 +16,28 @@ public class UserDeactivation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-    @Column(nullable = false)
+    @Column(name = "deactivated_at", nullable = false)
     private LocalDateTime deactivatedAt;
 
+    @Column(name = "reactivates_at")
     private LocalDateTime reactivatesAt;
 
+    @Column
     private String reason;
 
-    @Column(nullable = false)
-    private String deactivatedBy;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deactivated_by", nullable = false)
+    private User deactivatedByUser;
 
     @PrePersist
     protected void onCreate() {
         if (deactivatedAt == null) {
             deactivatedAt = LocalDateTime.now();
         }
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
-
-    public LocalDateTime getDeactivatedAt() {
-        return deactivatedAt;
-    }
-
-    public void setDeactivatedAt(LocalDateTime deactivatedAt) {
-        this.deactivatedAt = deactivatedAt;
-    }
-
-    public LocalDateTime getReactivatesAt() {
-        return reactivatesAt;
-    }
-
-    public void setReactivatesAt(LocalDateTime reactivatesAt) {
-        this.reactivatesAt = reactivatesAt;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
-
-    public String getDeactivatedBy() {
-        return deactivatedBy;
-    }
-
-    public void setDeactivatedBy(String deactivatedBy) {
-        this.deactivatedBy = deactivatedBy;
     }
 
     public boolean isCurrentlyDeactivated() {

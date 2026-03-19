@@ -17,14 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class AuthController {
 
-    private final UserService userService;
-    private final DeactivationService deactivationService;
+    @Autowired
+    private UserService userService;
 
     @Autowired
-    public AuthController(UserService userService, DeactivationService deactivationService) {
-        this.userService = userService;
-        this.deactivationService = deactivationService;
-    }
+    private DeactivationService deactivationService;
 
     @GetMapping("/login")
     public String loginPage(Model model, 

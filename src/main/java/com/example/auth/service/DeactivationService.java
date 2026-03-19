@@ -2,8 +2,10 @@ package com.example.auth.service;
 
 import com.example.auth.dto.DeactivationRequest;
 import com.example.auth.dto.UserDeactivationDto;
+import com.example.auth.entity.User;
 import com.example.auth.entity.UserDeactivation;
 import com.example.auth.repository.UserDeactivationRepository;
+import com.example.auth.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +21,12 @@ import java.util.stream.Collectors;
 public class DeactivationService {
 
     private static final Logger logger = LoggerFactory.getLogger(DeactivationService.class);
-    
-    private final UserDeactivationRepository deactivationRepository;
 
     @Autowired
-    public DeactivationService(UserDeactivationRepository deactivationRepository) {
-        this.deactivationRepository = deactivationRepository;
-    }
+    private UserDeactivationRepository deactivationRepository;
+
+    @Autowired
+    private  UserRepository userRepository;
 
     @Transactional
     public UserDeactivationDto deactivateUser(DeactivationRequest request, String deactivatedBy) {
@@ -33,12 +34,17 @@ public class DeactivationService {
             throw new IllegalArgumentException("Cannot deactivate admin user");
         }
         
+        User user = userRepository.findByUserId(request.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + request.getUserId()));
+        User deactivator = userRepository.findByUserId(deactivatedBy)
+                .orElseThrow(() -> new IllegalArgumentException("Deactivator not found: " + deactivatedBy));
+        
         UserDeactivation deactivation = new UserDeactivation();
-        deactivation.setUserId(request.getUserId());
+        deactivation.setUser(user);
         deactivation.setDeactivatedAt(request.getDeactivatedAt() != null ? request.getDeactivatedAt() : LocalDateTime.now());
         deactivation.setReactivatesAt(request.getReactivatesAt());
         deactivation.setReason(request.getReason());
-        deactivation.setDeactivatedBy(deactivatedBy);
+        deactivation.setDeactivatedByUser(deactivator);
         
         UserDeactivation saved = deactivationRepository.save(deactivation);
         
@@ -131,11 +137,11 @@ public class DeactivationService {
     private UserDeactivationDto toDto(UserDeactivation deactivation) {
         return new UserDeactivationDto(
                 deactivation.getId(),
-                deactivation.getUserId(),
+                deactivation.getUser().getUserId(),
                 deactivation.getDeactivatedAt(),
                 deactivation.getReactivatesAt(),
                 deactivation.getReason(),
-                deactivation.getDeactivatedBy(),
+                deactivation.getDeactivatedByUser() != null ? deactivation.getDeactivatedByUser().getUserId() : null,
                 deactivation.isCurrentlyDeactivated()
         );
     }

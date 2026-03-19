@@ -22,22 +22,21 @@ import java.util.UUID;
 @Service
 public class UserService {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
-    private final RoleService roleService;
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private RoleService roleService;
 
     @Value("${app.password.min-length:1}")
     private int passwordMinLength;
 
-    @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, 
-                      EmailService emailService, RoleService roleService) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.emailService = emailService;
-        this.roleService = roleService;
-    }
 
     @Transactional
     public User registerUser(RegisterRequest request) {
@@ -75,6 +74,7 @@ public class UserService {
         savedUser.setVerificationEmailSentAt(LocalDateTime.now());
         savedUser = userRepository.save(savedUser);
         emailService.sendVerificationEmail(savedUser);
+        //mailSender.send(user.getEmail(), "test", "test2");
         
         return savedUser;
     }

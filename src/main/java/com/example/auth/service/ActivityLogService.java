@@ -18,69 +18,76 @@ import java.util.stream.Collectors;
 @Service
 public class ActivityLogService {
 
-    private final UserActivityLogRepository activityLogRepository;
-    private final UserRepository userRepository;
+    @Autowired
+    private UserActivityLogRepository activityLogRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Value("${app.session.timeout-minutes:10}")
     private int sessionTimeoutMinutes;
 
-    @Autowired
-    public ActivityLogService(UserActivityLogRepository activityLogRepository, UserRepository userRepository) {
-        this.activityLogRepository = activityLogRepository;
-        this.userRepository = userRepository;
-    }
-
     @Transactional
     public void logLogin(String userId, HttpServletRequest request) {
-        UserActivityLog log = new UserActivityLog();
-        log.setUserId(userId);
-        log.setActivityType(UserActivityLog.ActivityType.LOGIN);
-        log.setIpAddress(getClientIp(request));
-        log.setUserAgent(request.getHeader("User-Agent"));
-        activityLogRepository.save(log);
-        
-        updateUserLastActivity(userId);
+        userRepository.findByUserId(userId).ifPresent(user -> {
+            UserActivityLog log = new UserActivityLog();
+            log.setUser(user);
+            log.setActivityType(UserActivityLog.ActivityType.LOGIN);
+            log.setIpAddress(getClientIp(request));
+            log.setUserAgent(request.getHeader("User-Agent"));
+            activityLogRepository.save(log);
+            
+            updateUserLastActivity(user);
+        });
     }
 
     @Transactional
     public void logLogout(String userId, HttpServletRequest request) {
-        UserActivityLog log = new UserActivityLog();
-        log.setUserId(userId);
-        log.setActivityType(UserActivityLog.ActivityType.LOGOUT);
-        log.setIpAddress(getClientIp(request));
-        log.setUserAgent(request.getHeader("User-Agent"));
-        activityLogRepository.save(log);
+        userRepository.findByUserId(userId).ifPresent(user -> {
+            UserActivityLog log = new UserActivityLog();
+            log.setUser(user);
+            log.setActivityType(UserActivityLog.ActivityType.LOGOUT);
+            log.setIpAddress(getClientIp(request));
+            log.setUserAgent(request.getHeader("User-Agent"));
+            activityLogRepository.save(log);
+        });
     }
 
     @Transactional
     public void logLoginFailed(String userId, HttpServletRequest request) {
-        UserActivityLog log = new UserActivityLog();
-        log.setUserId(userId);
-        log.setActivityType(UserActivityLog.ActivityType.LOGIN_FAILED);
-        log.setIpAddress(getClientIp(request));
-        log.setUserAgent(request.getHeader("User-Agent"));
-        activityLogRepository.save(log);
+        userRepository.findByUserId(userId).ifPresent(user -> {
+            UserActivityLog log = new UserActivityLog();
+            log.setUser(user);
+            log.setActivityType(UserActivityLog.ActivityType.LOGIN_FAILED);
+            log.setIpAddress(getClientIp(request));
+            log.setUserAgent(request.getHeader("User-Agent"));
+            activityLogRepository.save(log);
+        });
     }
 
     @Transactional
     public void logDeactivationLoginFailure(String userId, String ipAddress) {
-        UserActivityLog log = new UserActivityLog();
-        log.setUserId(userId);
-        log.setActivityType(UserActivityLog.ActivityType.LOGIN_DEACTIVATED);
-        log.setIpAddress(ipAddress);
-        activityLogRepository.save(log);
+        userRepository.findByUserId(userId).ifPresent(user -> {
+            UserActivityLog log = new UserActivityLog();
+            log.setUser(user);
+            log.setActivityType(UserActivityLog.ActivityType.LOGIN_DEACTIVATED);
+            log.setIpAddress(ipAddress);
+            activityLogRepository.save(log);
+        });
     }
 
     @Transactional
     public void logSessionPing(String userId, HttpServletRequest request) {
-        UserActivityLog log = new UserActivityLog();
-        log.setUserId(userId);
-        log.setActivityType(UserActivityLog.ActivityType.SESSION_PING);
-        log.setIpAddress(getClientIp(request));
-        log.setUserAgent(request.getHeader("User-Agent"));
-        activityLogRepository.save(log);
-        
-        updateUserLastActivity(userId);
+        userRepository.findByUserId(userId).ifPresent(user -> {
+            UserActivityLog log = new UserActivityLog();
+            log.setUser(user);
+            log.setActivityType(UserActivityLog.ActivityType.SESSION_PING);
+            log.setIpAddress(getClientIp(request));
+            log.setUserAgent(request.getHeader("User-Agent"));
+            activityLogRepository.save(log);
+            
+            updateUserLastActivity(user);
+        });
     }
 
     @Transactional
@@ -94,7 +101,7 @@ public class ActivityLogService {
             }
             if (user.getLastActivity() != null && user.getLastActivity().isBefore(timeoutThreshold)) {
                 UserActivityLog log = new UserActivityLog();
-                log.setUserId(user.getUserId());
+                log.setUser(user);
                 log.setActivityType(UserActivityLog.ActivityType.LOGOUT_TIMEOUT);
                 log.setTimestamp(LocalDateTime.now());
                 activityLogRepository.save(log);
@@ -105,11 +112,9 @@ public class ActivityLogService {
         }
     }
 
-    private void updateUserLastActivity(String userId) {
-        userRepository.findByUserId(userId).ifPresent(user -> {
-            user.setLastActivity(LocalDateTime.now());
-            userRepository.save(user);
-        });
+    private void updateUserLastActivity(User user) {
+        user.setLastActivity(LocalDateTime.now());
+        userRepository.save(user);
     }
 
     public List<ActivityLogDto> getUserActivityLogs(String userId) {
@@ -117,7 +122,7 @@ public class ActivityLogService {
                 .stream()
                 .map(log -> new ActivityLogDto(
                         log.getId(),
-                        log.getUserId(),
+                        log.getUser().getUserId(),
                         log.getActivityType().name(),
                         log.getTimestamp(),
                         log.getIpAddress()
@@ -130,7 +135,7 @@ public class ActivityLogService {
                 .stream()
                 .map(log -> new ActivityLogDto(
                         log.getId(),
-                        log.getUserId(),
+                        log.getUser().getUserId(),
                         log.getActivityType().name(),
                         log.getTimestamp(),
                         log.getIpAddress()

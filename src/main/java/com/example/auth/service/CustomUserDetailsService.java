@@ -14,14 +14,11 @@ import java.util.Collections;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    private final UserRepository userRepository;
-    private final DeactivationService deactivationService;
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
-    public CustomUserDetailsService(UserRepository userRepository, DeactivationService deactivationService) {
-        this.userRepository = userRepository;
-        this.deactivationService = deactivationService;
-    }
+    private DeactivationService deactivationService;
 
     @Override
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {

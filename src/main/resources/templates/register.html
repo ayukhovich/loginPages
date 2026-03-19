@@ -58,6 +58,13 @@
         </div>
     </div>
     
+    <script th:inline="javascript">
+        /* Pass server config to JavaScript */
+        window.APP_CONFIG = {
+            passwordMinLength: [[${@environment.getProperty('app.password.min-length', 8)}]],
+            passwordMaxLength: [[${@environment.getProperty('app.password.max-length', 128)}]]
+        };
+    </script>
     <script th:src="@{/js/register.js}"></script>
 </body>
 </html>

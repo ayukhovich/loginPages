@@ -14,12 +14,9 @@ import java.util.stream.Collectors;
 @Service
 public class RoleService {
 
-    private final RoleRepository roleRepository;
-
     @Autowired
-    public RoleService(RoleRepository roleRepository) {
-        this.roleRepository = roleRepository;
-    }
+    private RoleRepository roleRepository;
+
 
     @Transactional
     public RoleDto createRole(CreateRoleRequest request) {

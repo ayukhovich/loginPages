@@ -11,5 +11,5 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, Long> {
     
     Optional<ApiKey> findByApiKeyAndActiveTrue(String apiKey);
     
-    void deleteByUserId(String userId);
+    void deleteByUser_userId(String userId);
 }

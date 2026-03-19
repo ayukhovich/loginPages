@@ -19,21 +19,19 @@ import java.util.Optional;
 @Service
 public class ApiKeyService {
 
-    private final ApiKeyRepository apiKeyRepository;
-    private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
+    @Autowired
+    private ApiKeyRepository apiKeyRepository;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Value("${app.apikey.lifetime-hours:24}")
     private long lifetimeHours;
 
     private static final SecureRandom secureRandom = new SecureRandom();
-
-    @Autowired
-    public ApiKeyService(ApiKeyRepository apiKeyRepository, UserService userService, PasswordEncoder passwordEncoder) {
-        this.apiKeyRepository = apiKeyRepository;
-        this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Transactional
     public ApiKeyResponse generateApiKey(String userId, String password) {
@@ -47,14 +45,14 @@ public class ApiKeyService {
             throw new IllegalArgumentException("User is not verified");
         }
 
-        apiKeyRepository.deleteByUserId(userId);
+        apiKeyRepository.deleteByUser_userId(user.getUserId());
 
         String rawKey = generateSecureKey();
         String encodedKey = Base64.getUrlEncoder().withoutPadding().encodeToString(rawKey.getBytes());
 
         ApiKey apiKey = new ApiKey();
         apiKey.setApiKey(encodedKey);
-        apiKey.setUserId(userId);
+        apiKey.setUser(user);
         apiKey.setExpiryDate(LocalDateTime.now().plusHours(lifetimeHours));
         apiKey.setActive(true);
 

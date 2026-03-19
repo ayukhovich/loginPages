@@ -1,4 +1,8 @@
 $(document).ready(function() {
+    const config = window.APP_CONFIG || {};
+    const passwordMinLength = config.passwordMinLength || 8;
+    const passwordMaxLength = config.passwordMaxLength || 128;
+    
     $('#registerForm').on('submit', function(e) {
         let isValid = true;
         
@@ -35,8 +39,14 @@ $(document).ready(function() {
             isValid = false;
         }
         
-        if (password.length < 8) {
-            $('#passwordError').text('Password must be at least 8 characters');
+        if (password.length < passwordMinLength) {
+            $('#passwordError').text('Password must be at least ' + passwordMinLength + ' characters');
+            $('#password').addClass('error');
+            isValid = false;
+        }
+        
+        if (password.length > passwordMaxLength) {
+            $('#passwordError').text('Password must not exceed ' + passwordMaxLength + ' characters');
             $('#password').addClass('error');
             isValid = false;
         }

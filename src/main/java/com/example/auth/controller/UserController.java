@@ -27,20 +27,17 @@ import java.util.Map;
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
-    private final UserService userService;
-    private final UserRepository userRepository;
-    private final ActivityLogService activityLogService;
-    private final DeactivationService deactivationService;
+    @Autowired
+    private UserService userService;
 
     @Autowired
-    public UserController(UserService userService, UserRepository userRepository, 
-                        ActivityLogService activityLogService,
-                        DeactivationService deactivationService) {
-        this.userService = userService;
-        this.userRepository = userRepository;
-        this.activityLogService = activityLogService;
-        this.deactivationService = deactivationService;
-    }
+    private UserRepository userRepository;
+
+    @Autowired
+    private ActivityLogService activityLogService;
+
+    @Autowired
+    private DeactivationService deactivationService;
 
     @GetMapping("/current")
     @Operation(summary = "Get current user", description = "Returns information about the authenticated user")

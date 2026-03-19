@@ -10,12 +10,9 @@ import org.springframework.stereotype.Component;
 @EnableScheduling
 public class SessionTimeoutScheduler {
 
-    private final ActivityLogService activityLogService;
-
     @Autowired
-    public SessionTimeoutScheduler(ActivityLogService activityLogService) {
-        this.activityLogService = activityLogService;
-    }
+    private ActivityLogService activityLogService;
+
 
     @Scheduled(fixedRate = 60000)
     public void checkTimeouts() {

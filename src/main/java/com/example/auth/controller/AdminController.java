@@ -25,21 +25,17 @@ import java.util.stream.Collectors;
 @SecurityRequirement(name = "bearerAuth")
 public class AdminController {
 
-    private final UserService userService;
-    private final DeactivationService deactivationService;
-    private final ActivityLogService activityLogService;
-    private final RoleService roleService;
+    @Autowired
+    private UserService userService;
 
     @Autowired
-    public AdminController(UserService userService, 
-                         DeactivationService deactivationService,
-                         ActivityLogService activityLogService,
-                         RoleService roleService) {
-        this.userService = userService;
-        this.deactivationService = deactivationService;
-        this.activityLogService = activityLogService;
-        this.roleService = roleService;
-    }
+    private DeactivationService deactivationService;
+
+    @Autowired
+    private ActivityLogService activityLogService;
+
+    @Autowired
+    private RoleService roleService;
 
     @GetMapping("/users")
     @Operation(summary = "Get all users", description = "Returns a list of all registered users")

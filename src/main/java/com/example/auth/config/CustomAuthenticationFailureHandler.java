@@ -20,12 +20,8 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
     private static final Logger logger = LoggerFactory.getLogger(CustomAuthenticationFailureHandler.class);
 
-    private final ApplicationContext applicationContext;
-
     @Autowired
-    public CustomAuthenticationFailureHandler(ApplicationContext applicationContext) {
-        this.applicationContext = applicationContext;
-    }
+    private ApplicationContext applicationContext;
 
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
